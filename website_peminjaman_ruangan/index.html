@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#03195b">
+  <title>RuangKampus — Sistem Peminjaman Ruangan Kampus | Polimedia</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body class="min-h-full flex flex-col font-sans text-slate-800 antialiased selection:bg-cyan selection:text-white">
+  <!-- ================= PRELOADER ================= -->
+  <div id="preloader" aria-hidden="true">
+    <div class="pre-inner">
+      <div class="pre-logo"><img src="assets/logo-polimedia-light.png" alt=""></div>
+      <div class="pre-title">Ruang<span>Kampus</span></div>
+      <div class="pre-sub">Politeknik Negeri Media Kreatif</div>
+      <div class="pre-bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Hiasan latar (orb mengambang + pola titik) -->
+  <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+
+  <!-- ================= TOP NAVIGATION BAR (Appears when logged in) ================= -->
+  <header id="main-header" class="hidden sticky top-0 z-40 bg-navy-900 border-b border-navy-800 shadow-md text-white">
+    <div class="header-inner mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="header-row flex items-center justify-between gap-4 h-16 sm:h-[4.5rem]">
+
+        <!-- Kiri: Logo + nama aplikasi -->
+        <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" id="btn-brand-home" title="Kembali ke beranda">
+          <span class="logo-pill sm"><img src="assets/logo-polimedia-light.png" alt="Logo Politeknik Negeri Media Kreatif"></span>
+          <span class="hidden sm:block w-px h-9 bg-white/15"></span>
+          <div class="hidden sm:block leading-tight">
+            <p class="text-[15px] font-extrabold tracking-tight text-white">Ruang<span class="text-cyan">Kampus</span></p>
+            <p class="text-[11px] font-medium text-slate-400 whitespace-nowrap">Sistem Peminjaman Ruangan</p>
+          </div>
+        </div>
+
+        <!-- Tengah: Menu (dinamis sesuai peran) -->
+        <nav class="hidden lg:flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/10" id="nav-menu-container" aria-label="Menu utama">
+          <!-- Diisi oleh JavaScript -->
+        </nav>
+
+        <!-- Kanan: Peran, ganti peran, notifikasi, profil -->
+        <div class="header-actions flex items-center gap-2 flex-shrink-0">
+
+          <div class="hidden"><span id="header-role-badge" class="text-xs px-2 py-0.5 rounded-md bg-navy-800 border border-navy-700 text-cyan font-normal">Mahasiswa</span></div>
+
+          <button id="btn-quick-switch-role" type="button" title="Ganti Peran Pengguna (Mahasiswa ⇋ Penyetuju)" class="flex items-center gap-2 px-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all whitespace-nowrap">
+            <svg class="w-4 h-4 text-cyan flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+            <span class="hidden xl:inline" id="quick-switch-label">Ganti ke Penyetuju</span>
+          </button>
+
+          <button id="btn-toggle-notifications" type="button" class="relative w-10 h-10 grid place-items-center rounded-xl text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors" title="Lihat Notifikasi" aria-label="Notifikasi">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="badge-unread-notif" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-amber text-navy-950 text-[10px] font-bold rounded-full flex items-center justify-center font-mono ring-2 ring-navy-900">2</span>
+          </button>
+
+          <span class="hidden sm:block w-px h-8 bg-white/10 mx-1"></span>
+
+          <div class="relative">
+            <button id="btn-user-profile" type="button" class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-white/10 transition-colors text-left">
+              <img id="user-avatar-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="w-9 h-9 rounded-xl object-cover ring-2 ring-cyan/40">
+              <div class="hidden 2xl:block text-xs leading-tight">
+                <span id="user-display-name" class="font-bold text-white block truncate max-w-[190px]">Nadjma Khayla Achmad</span>
+                <span id="user-display-sub" class="text-[11px] text-slate-400 block truncate max-w-[190px]">2590343108</span>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 max-h-[75vh] overflow-y-auto bg-white rounded-2xl shadow-elevated border border-slate-200 py-2 z-50 text-slate-700 text-xs">
+              <div class="px-4 py-2 border-b border-slate-100">
+                <p class="font-bold text-navy-900" id="dd-user-name">Nadjma Khayla Achmad</p>
+                <p class="text-[11px] text-slate-500" id="dd-user-role">Teknologi Rekayasa Multimedia (D4)</p>
+              </div>
+              <div class="py-1 border-b border-slate-100">
+                <p class="px-4 py-1 text-[10px] font-bold uppercase text-slate-500">Ganti akun mahasiswa</p>
+                <button type="button" data-demo="mhs-nadjma" class="account-switch-btn w-full text-left px-4 py-1.5 hover:bg-slate-100">
+                  <span class="block font-semibold text-navy-900">Nadjma Khayla Achmad</span>
+                  <span class="block text-[10px] text-slate-500">2590343108</span>
+                </button>
+                <button type="button" data-demo="mhs-athaya" class="account-switch-btn w-full text-left px-4 py-1.5 hover:bg-slate-100">
+                  <span class="block font-semibold text-navy-900">Athaya Nabila Kayana</span>
+                  <span class="block text-[10px] text-slate-500">2590343022</span>
+                </button>
+                <button type="button" data-demo="mhs-jinan" class="account-switch-btn w-full text-left px-4 py-1.5 hover:bg-slate-100">
+                  <span class="block font-semibold text-navy-900">Jinan Ashila Rahakbaw</span>
+                  <span class="block text-[10px] text-slate-500">2590343067</span>
+                </button>
+                <button type="button" data-demo="mhs-ganes" class="account-switch-btn w-full text-left px-4 py-1.5 hover:bg-slate-100">
+                  <span class="block font-semibold text-navy-900">Ganes Primadia Naira</span>
+                  <span class="block text-[10px] text-slate-500">2590343053</span>
+                </button>
+              </div>
+              <button id="dd-btn-logout" class="w-full text-left px-4 py-2.5 text-rose-600 hover:bg-rose-50 font-semibold flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span>Keluar (Halaman Login)</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Menu mobile / tablet -->
+      <div class="lg:hidden flex items-center gap-1 border-t border-white/10 py-2 overflow-x-auto scrollbar-none" id="mobile-nav-bar">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </div>
+
+    <!-- Pihak Penyetuju: pemilih tahap aktif -->
+    <div id="approver-stage-strip" class="hidden border-t border-white/10 bg-navy-950/70">
+      <div class="strip-inner mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-4 overflow-x-auto scrollbar-none">
+        <div class="strip-label flex items-center gap-2 text-xs flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-cyan animate-pulse"></span>
+          <span class="font-bold text-cyan whitespace-nowrap">Tahap Aktif Verifikasi</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0" id="approver-stages-pills">
+          <!-- Pil tahap 1–5 beserta jumlah antrean -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="flex-grow w-full">
+
+    <!-- ================= PAGE 1: HALAMAN LOGIN (UC-01) ================= -->
+    <section id="page-login" class="page-view min-h-[calc(100vh-80px)] flex flex-col lg:flex-row">
+      
+      <!-- Left Hero Banner -->
+      <div class="spot lg:w-1/2 bg-navy-700 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+        <img class="hero-photo" src="assets/gedung-polimedia.jpg" alt="Gedung kampus Politeknik Negeri Media Kreatif" fetchpriority="high">
+        <div class="hero-photo-overlay" aria-hidden="true"></div>
+        <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-cyan/10 blur-3xl pointer-events-none animate-blob"></div>
+        <div class="absolute -left-20 -top-20 w-80 h-80 rounded-full bg-brand-purple/30 blur-3xl pointer-events-none animate-blob [animation-delay:-6s]"></div>
+        <div class="login-hero-grid" aria-hidden="true"></div>
+        <canvas id="hero-particles" aria-hidden="true"></canvas>
+        <span class="float-chip c1" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+        <span class="float-chip c2" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="float-chip c3" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg></span>
+        <span class="float-chip c4" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+
+        <div>
+          <!-- Logo Brand -->
+          <div class="flex flex-col items-start gap-2 mb-10 animate-fade-in-up">
+            <span class="logo-pill lg"><img src="assets/logo-polimedia-light.png" alt="Logo Politeknik Negeri Media Kreatif"></span>
+            <span class="brand-name text-xl font-extrabold tracking-tight text-white">Ruang<span class="text-cyan">Kampus</span></span>
+          </div>
+
+          <div class="space-y-4 max-w-lg">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan/20 border border-cyan/40 text-cyan text-xs font-semibold">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Persetujuan 5 tahap, semuanya online</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
+              Pinjam ruangan, <span class="text-gradient">tanpa menunggu kabar.</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Ajukan surat peminjaman ruang dari satu halaman, lalu pantau sampai disetujui MPM, Kaprodi, Jurusan, Wadir 3, dan Subtim Sarpras. Tidak perlu lagi bolak-balik mengejar tanda tangan.
+            </p>
+            <div class="hero-stats">
+              <div class="hero-stat"><b data-count="97">97</b><span>Ruangan tersedia</span></div>
+              <div class="hero-stat"><b data-count="5">5</b><span>Tahap persetujuan</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Preview Card on Left -->
+        <div class="my-8 p-5 rounded-2xl bg-navy-900 border-0">
+          <p class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-3">Urutan persetujuan</p>
+          <div class="grid grid-cols-5 gap-2 text-center text-[11px]">
+            <div class="stage-chip p-2 rounded-xl bg-navy-800 border border-navy-700">
+              <span class="block font-bold text-cyan">1. MPM</span>
+              <span class="text-[10px] text-slate-400">Ormawa</span>
+            </div>
+            <div class="stage-chip p-2 rounded-xl bg-navy-800 border border-navy-700">
+              <span class="block font-bold text-cyan">2. Kaprodi</span>
+              <span class="text-[10px] text-slate-400">Akademik</span>
+            </div>
+            <div class="stage-chip p-2 rounded-xl bg-navy-800 border border-navy-700">
+              <span class="block font-bold text-cyan">3. Jurusan</span>
+              <span class="text-[10px] text-slate-400">Pimpinan</span>
+            </div>
+            <div class="stage-chip p-2 rounded-xl bg-navy-800 border border-navy-700">
+              <span class="block font-bold text-cyan">4. Wadir 3</span>
+              <span class="text-[10px] text-slate-400">Kemahasiswaan</span>
+            </div>
+            <div class="stage-chip p-2 rounded-xl bg-navy-800 border border-navy-700">
+              <span class="block font-bold text-emerald-400">5. Subtim</span>
+              <span class="text-[10px] text-slate-400">Sarpras</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 flex items-center justify-between border-t border-navy-800 pt-4">
+          <span>&copy; 2026 Politeknik Negeri Media Kreatif</span>
+          <span class="text-slate-300">Kampus Srengseng Sawah, Jakarta</span>
+        </div>
+
+      </div>
+
+      <!-- Right Form Section -->
+      <div class="lg:w-1/2 p-6 sm:p-10 lg:p-14 flex items-center justify-center bg-slate-50">
+        <div class="glow-card max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-elevated">
+          <img src="assets/logo-polimedia.png" alt="Politeknik Negeri Media Kreatif" class="h-9 w-auto mb-5 lg:hidden">
+          
+          <div class="mb-6">
+            <h3 class="text-2xl font-bold text-navy-900 tracking-tight">Selamat datang <span class="wave-hand" aria-hidden="true">👋</span></h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Masuk sebagai mahasiswa atau pihak penyetuju. Belum punya akun? Coba Demo Cepat di bawah.</p>
+          </div>
+
+          <!-- Role Toggle (Mahasiswa vs Pihak Penyetuju) -->
+          <div class="bg-slate-100 p-1.5 rounded-2xl flex items-center mb-6 border border-slate-200" role="tablist">
+            <button type="button" id="login-role-mahasiswa" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-white text-navy-900">
+              Mahasiswa
+            </button>
+            <button type="button" id="login-role-penyetuju" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-navy-900">
+              Pihak Penyetuju
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" class="space-y-4">
+            <div>
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                Alamat Email Akun
+              </label>
+              <div class="field"><svg class="field-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></svg><input 
+                type="email" 
+                id="login-email" 
+                required 
+                value="nadjma@mhs.polimedia.ac.id" 
+                placeholder="nama@mhs.polimedia.ac.id" 
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-sm font-mono"
+              /></div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                Kata Sandi
+              </label>
+              <div class="field"><svg class="field-ico" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input 
+                type="password" 
+                id="login-password" 
+                required 
+                value="password123" 
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 text-sm font-mono"
+              /><button type="button" id="toggle-password" class="eye" aria-label="Tampilkan kata sandi"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            </div>
+
+            <button type="submit" id="btn-submit-login" class="w-full py-3 rounded-xl bg-cyan hover:bg-cyan-hover text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+              <span>Masuk ke Dashboard</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="M5 12h14m-7-7 7 7-7 7"/>
+              </svg>
+            </button>
+          </form>
+
+          <!-- Quick Demo 1-Click Login Autofill (UC-01 Helper) -->
+          <div class="mt-8 pt-6 border-t border-slate-100">
+            <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">
+              ⚡ Mau coba dulu? Klik salah satu peran:
+            </span>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <span class="col-span-2 text-[11px] font-bold text-slate-500 mt-1">Mahasiswa</span>
+              <button type="button" data-demo="mhs-nadjma" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🧑‍🎓 Nadjma Khayla Achmad</span>
+                <span class="text-[10px] text-slate-500 block truncate">NIM 2590343108</span>
+              </button>
+              <button type="button" data-demo="mhs-athaya" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🧑‍🎓 Athaya Nabila Kayana</span>
+                <span class="text-[10px] text-slate-500 block truncate">NIM 2590343022</span>
+              </button>
+              <button type="button" data-demo="mhs-jinan" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🧑‍🎓 Jinan Ashila Rahakbaw</span>
+                <span class="text-[10px] text-slate-500 block truncate">NIM 2590343067</span>
+              </button>
+              <button type="button" data-demo="mhs-ganes" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🧑‍🎓 Ganes Primadia Naira</span>
+                <span class="text-[10px] text-slate-500 block truncate">NIM 2590343053</span>
+              </button>
+              <span class="col-span-2 text-[11px] font-bold text-slate-500 mt-1">Pihak Penyetuju</span>
+              <button type="button" data-demo="penyetuju-mpm" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🏛️ 1. Ketua MPM</span>
+                <span class="text-[10px] text-slate-500 block truncate">Sheyla Aulya</span>
+              </button>
+              <button type="button" data-demo="penyetuju-kaprodi" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🎓 2. Kaprodi</span>
+                <span class="text-[10px] text-slate-500 block truncate">Deni Kuswoyo, S.Kom., M.Kom.</span>
+              </button>
+              <button type="button" data-demo="penyetuju-jurusan" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🏫 3. Ketua Jurusan</span>
+                <span class="text-[10px] text-slate-500 block truncate">Yusuf Nurrachman, S.T., M.M.S.I.</span>
+              </button>
+              <button type="button" data-demo="penyetuju-wadir3" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">📋 4. Wadir 3</span>
+                <span class="text-[10px] text-slate-500 block truncate">Suratni, S.S., M.Hum.</span>
+              </button>
+              <button type="button" data-demo="penyetuju-subtim" class="demo-autofill-btn p-2 rounded-xl border border-slate-200 hover:border-cyan hover:bg-cyan-50 text-left transition-colors">
+                <span class="font-bold text-navy-900 block truncate">🔑 5. Subtim</span>
+                <span class="text-[10px] text-slate-500 block truncate">Munawir, S.Pd</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= PAGE 2: BERANDA MAHASISWA ================= -->
+    <section id="page-beranda" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      
+      <!-- Welcome Hero Card -->
+      <div class="spot bg-navy-700 rounded-3xl p-6 sm:p-8 text-white shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6 border border-navy-700">
+        <div class="hero-deco" aria-hidden="true">
+          <span class="glow"></span><span class="dots"></span>
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <svg class="skyline" viewBox="0 0 460 150" fill="#fff"><path d="M0 150V92h28V60h34v32h22V30h40v62h26V70h30v22h18V10h44v82h24V54h32v38h26V76h36v74z"/><g fill="#03195b"><rect x="100" y="42" width="6" height="8"/><rect x="114" y="42" width="6" height="8"/><rect x="100" y="60" width="6" height="8"/><rect x="114" y="60" width="6" height="8"/><rect x="262" y="26" width="6" height="8"/><rect x="276" y="26" width="6" height="8"/><rect x="262" y="46" width="6" height="8"/><rect x="276" y="46" width="6" height="8"/><rect x="262" y="66" width="6" height="8"/><rect x="276" y="66" width="6" height="8"/></g></svg>
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan/20 text-cyan text-xs font-semibold mb-2">
+            <span>Semester Ganjil 2026/2027</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Selamat datang, <span id="home-greeting-name" class="text-cyan">Nadjma Khayla Achmad</span>!
+          </h2>
+          <p class="text-sm text-slate-300 mt-1 max-w-xl">
+            Sistem Peminjaman Ruangan <span class="font-bold text-cyan-500">RuangKampus</span> siap memfasilitasi kegiatan akademik dan ormawa Anda melalui verifikasi digital berjenjang.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <button id="btn-home-ajukan-spz" class="px-5 py-3 rounded-2xl bg-cyan hover:bg-cyan-hover text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Ajukan SPZ Baru</span>
+          </button>
+          <button id="btn-home-cek-jadwal" class="px-4 py-3 rounded-2xl bg-navy-800 hover:bg-navy-950 text-slate-200 hover:text-white font-semibold text-sm border border-navy-700 transition-all">
+            Lihat Ketersediaan
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="metric-card text-navy-700 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
+          <span class="metric-ico"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg></span>
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Pengajuan</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="metric-total-spz" class="text-2xl sm:text-3xl font-extrabold text-navy-900">--</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold font-mono">SPZ</span>
+          </div>
+        </div>
+
+        <div class="metric-card text-amber-600 bg-white p-5 rounded-2xl border border-amber-200 shadow-card bg-amber-50/20">
+          <span class="metric-ico"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="text-xs font-bold text-amber-700 uppercase tracking-wider block">Sedang Diproses</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="metric-pending-spz" class="text-2xl sm:text-3xl font-extrabold text-amber-600">--</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">5 Tahapan</span>
+          </div>
+        </div>
+
+        <div class="metric-card text-emerald-600 bg-white p-5 rounded-2xl border border-emerald-200 shadow-card bg-emerald-50/20">
+          <span class="metric-ico"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10-3-3"/></svg></span>
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Disetujui Penuh</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="metric-approved-spz" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">--</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">Siap Unduh</span>
+          </div>
+        </div>
+
+        <div class="metric-card text-rose-600 bg-white p-5 rounded-2xl border border-rose-200 shadow-card bg-rose-50/20">
+          <span class="metric-ico"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></span>
+          <span class="text-xs font-bold text-rose-700 uppercase tracking-wider block">Perlu Revisi</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="metric-rejected-spz" class="text-2xl sm:text-3xl font-extrabold text-rose-600">--</span>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold">Bisa Diedit</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Panduan 4 Langkah (mudah dipahami pengguna baru) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-navy-900">Bingung mulai dari mana? Ikuti 4 langkah ini</h3>
+            <p class="text-xs text-slate-500">Klik salah satu langkah untuk langsung menuju halamannya.</p>
+          </div>
+          <button type="button" id="btn-replay-tour" class="text-xs font-bold text-brand-purple hover:underline">▶ Lihat panduan singkat</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button type="button" data-go="btn-home-cek-jadwal" class="guide-step p-4 rounded-2xl border border-slate-200 hover:border-cyan hover:bg-cyan-50/60 hover:-translate-y-1 transition-all">
+            <span class="num">1</span><strong class="block mt-3 text-sm text-navy-900">Cek ruangan kosong</strong><span class="text-xs text-slate-500">Lihat jadwal per jam</span>
+          </button>
+          <button type="button" data-go="btn-home-ajukan-spz" class="guide-step p-4 rounded-2xl border border-slate-200 hover:border-cyan hover:bg-cyan-50/60 hover:-translate-y-1 transition-all">
+            <span class="num">2</span><strong class="block mt-3 text-sm text-navy-900">Ajukan SPZ</strong><span class="text-xs text-slate-500">Isi formulir kegiatan</span>
+          </button>
+          <button type="button" data-go="btn-home-all-spz" class="guide-step p-4 rounded-2xl border border-slate-200 hover:border-cyan hover:bg-cyan-50/60 hover:-translate-y-1 transition-all">
+            <span class="num">3</span><strong class="block mt-3 text-sm text-navy-900">Pantau persetujuan</strong><span class="text-xs text-slate-500">5 tahap, real-time</span>
+          </button>
+          <button type="button" data-go="btn-home-all-spz" class="guide-step p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60 hover:-translate-y-1 transition-all">
+            <span class="num" style="background:#1951fc">4</span><strong class="block mt-3 text-sm text-navy-900">Unduh SPZ</strong><span class="text-xs text-slate-500">Cetak atau simpan PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Layout: Recent SPZ Table + Quick Room Availability -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left 2 Cols: Pengajuan Terbaru -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-card p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-navy-900">Pengajuan SPZ Terbaru</h3>
+              <p class="text-xs text-slate-500">Lacak tahapan persetujuan SPZ yang sedang berjalan</p>
+            </div>
+            <button id="btn-home-all-spz" class="text-xs font-bold text-cyan hover:underline">
+              Lihat Semua &rarr;
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-100">
+                <tr>
+                  <th class="py-2.5 px-3">No. SPZ</th>
+                  <th class="py-2.5 px-3">Kegiatan & Ruang</th>
+                  <th class="py-2.5 px-3">Jadwal</th>
+                  <th class="py-2.5 px-3">Status Saat Ini</th>
+                  <th class="py-2.5 px-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="home-recent-spz-tbody" class="divide-y divide-slate-100">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Quick Available Today -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-card p-6 space-y-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-base font-bold text-navy-900">Tersedia Hari Ini</h3>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Live</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-2 mb-3">
+              Ruangan yang siap digunakan dan belum terisi jadwal kuliah hari ini:
+            </p>
+            <div id="home-quick-rooms-list" class="space-y-2.5">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <button id="btn-home-open-catalog" class="w-full mt-4 py-2.5 rounded-xl border border-slate-200 hover:border-cyan text-xs font-bold text-navy-900 hover:bg-cyan-50 transition-colors flex items-center justify-center gap-1.5">
+            <span>Buka Kalender Ruangan Lengkap</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= PAGE 3: HALAMAN KETERSEDIAAN RUANGAN & TIMELINE (UC-02) ================= -->
+    <section id="page-ketersediaan" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      
+      <!-- Page Header & Filter Controls -->
+      <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-card space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold mb-1">
+              <span>UC-02 &bull; Jadwal & Ketersediaan</span>
+            </div>
+            <h2 class="text-2xl font-black text-navy-900">Ketersediaan Ruangan & Timeline (08:00 – 17:00)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih tanggal dan klik pada slot waktu yang tersedia untuk langsung mengajukan SPZ.</p>
+          </div>
+
+          <!-- Date Picker -->
+          <div class="flex items-center gap-2">
+            <label for="schedule-date-picker" class="text-xs font-bold text-slate-600 uppercase">Pilih Tanggal:</label>
+            <input 
+              type="date" 
+              id="schedule-date-picker" 
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+        </div>
+
+        <!-- Filter Bar: Search, Category, Floor, Capacity -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t border-slate-100">
+          
+          <div class="lg:col-span-4 relative">
+            <input 
+              type="text" 
+              id="schedule-search-input" 
+              placeholder="Cari nama ruang, kode (misal '3.4', 'Aula')..." 
+              class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs text-slate-800 placeholder-slate-400 bg-slate-50 focus:bg-white"
+            />
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="schedule-category-filter" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs text-slate-700 bg-slate-50 font-medium">
+              <option value="all">Semua Ruangan (97 Ruangan)</option>
+              <option value="Ruang Utama">🏛️ Ruang Utama (7 Ruang)</option>
+              <option value="Gedung D (1.1–10.9)">🏢 Ruang Kelas Gedung D (90 Ruang)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="schedule-floor-filter" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs text-slate-700 bg-slate-50 font-medium">
+              <option value="all">Semua Lantai (Lantai 1–10)</option>
+              <option value="1">Lantai 1</option>
+              <option value="2">Lantai 2</option>
+              <option value="3">Lantai 3</option>
+              <option value="4">Lantai 4</option>
+              <option value="5">Lantai 5</option>
+              <option value="6">Lantai 6</option>
+              <option value="7">Lantai 7</option>
+              <option value="8">Lantai 8</option>
+              <option value="9">Lantai 9</option>
+              <option value="10">Lantai 10</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="schedule-capacity-filter" class="w-full py-2 px-3 rounded-xl border border-slate-300 text-xs text-slate-700 bg-slate-50 font-medium">
+              <option value="all">Semua Kapasitas</option>
+              <option value="30">&ge; 30 Orang</option>
+              <option value="50">&ge; 50 Orang</option>
+              <option value="100">&ge; 100 Orang</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center justify-between text-xs pt-1 border-t border-slate-100 gap-2">
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-md bg-emerald-100 border border-emerald-300"></span>
+              <span class="text-slate-600 font-medium">Tersedia (Klik untuk Pesan)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-md bg-amber-400 border border-amber-500"></span>
+              <span class="text-slate-600 font-medium">Terjadwal / Terpakai</span>
+            </div>
+          </div>
+          <span class="text-slate-400 text-[11px]" id="schedule-result-summary">
+            Menampilkan 97 Ruangan
+          </span>
+        </div>
+      </div>
+
+      <!-- Schedule Timeline Container (Horizontal Scrollable Grid) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-card overflow-hidden">
+        <div class="overflow-x-auto">
+          
+          <!-- Timeline Header Strip (08:00 - 17:00) -->
+          <div class="min-w-[900px] flex items-center bg-navy-900 text-white text-xs font-bold font-mono py-3 px-4 border-b border-navy-800">
+            <div class="w-64 flex-shrink-0 text-slate-300 uppercase tracking-wider font-sans text-[11px]">
+              Ruangan & Lokasi
+            </div>
+            <div class="flex-grow grid grid-cols-9 text-center text-slate-300">
+              <span class="border-r border-navy-800">08:00</span>
+              <span class="border-r border-navy-800">09:00</span>
+              <span class="border-r border-navy-800">10:00</span>
+              <span class="border-r border-navy-800">11:00</span>
+              <span class="border-r border-navy-800">12:00</span>
+              <span class="border-r border-navy-800">13:00</span>
+              <span class="border-r border-navy-800">14:00</span>
+              <span class="border-r border-navy-800">15:00</span>
+              <span>16:00-17:00</span>
+            </div>
+          </div>
+
+          <!-- Timeline Room Rows Container -->
+          <div id="schedule-timeline-rows" class="min-w-[900px] divide-y divide-slate-100">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= PAGE 4: FORM ORDER SPZ & REKOMENDASI ALTERNATIF (UC-03 & UC-04) ================= -->
+    <section id="page-form-spz" class="page-view hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      
+      <!-- Page Header -->
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-card">
+        <div class="flex items-center justify-between mb-2">
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold">
+            <span id="form-spz-badge-mode">UC-03 &bull; Formulir Pengajuan SPZ Baru</span>
+          </div>
+          <span class="text-xs text-slate-400 font-mono">Tahap Awal: Verifikasi MPM</span>
+        </div>
+        <h2 class="text-2xl font-black text-navy-900" id="form-spz-title">Ajukan Surat Persetujuan Izin (SPZ)</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Lengkapi detail kegiatan Anda. Sistem secara otomatis mendeteksi bentrok jadwal dan merekomendasikan alternatif ruangan terbaik.
+        </p>
+      </div>
+
+      <!-- Mode Revisi Notice Banner (Visible if editing an SPZ in UC-06) -->
+      <div id="form-revisi-notice" class="hidden bg-rose-50 border-2 border-rose-200 rounded-3xl p-5 text-rose-900 space-y-2 animate-fade-in-up">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-rose-200 text-rose-700 flex items-center justify-center flex-shrink-0 font-bold">
+            !
+          </div>
+          <div>
+            <h4 class="font-bold text-sm">Mode Revisi Pengajuan: <span id="revisi-target-spz-id" class="font-mono">SPZ-0233</span></h4>
+            <p class="text-xs text-rose-700 mt-0.5">
+              <strong>Catatan Penolakan Sebelumnya:</strong> <span id="revisi-target-reason">--</span>
+            </p>
+            <p class="text-[11px] text-rose-600 mt-1">
+              Silakan sesuaikan ruangan, jam, atau keterangan di bawah lalu kirim ulang permohonan Anda.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- UC-04: CONFLICT DETECTION & ALTERNATIVE RECOMMENDATIONS ALERT BOX -->
+      <div id="conflict-detection-card" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-6 shadow-md space-y-4 animate-alert-shake">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 font-bold shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="flex-grow">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800 block">UC-04 &bull; Peringatan Bentrok Jadwal Terdeteksi!</span>
+            <h4 class="text-base font-extrabold text-navy-900 mt-0.5" id="conflict-room-title">
+              Ruangan Tidak Tersedia pada Waktu yang Dipilih
+            </h4>
+            <p class="text-xs text-slate-700 mt-1" id="conflict-reason-text">
+              Ruang D 3.4 pada tanggal 25 Nov 2026 jam 09:00 - 12:00 telah digunakan untuk: Kuliah Pengganti Teori Tipografi DG-2A.
+            </p>
+          </div>
+        </div>
+
+        <!-- Recommendations Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-amber-200/60">
+          
+          <!-- Recommendation 1: Alternative Room -->
+          <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-xs flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold text-cyan uppercase tracking-wider block">Rekomendasi Ruang Lain:</span>
+              <strong class="text-xs sm:text-sm text-navy-900 block" id="rec-room-name">Ruang Kelas Gedung D 3.6</strong>
+              <span class="text-[11px] text-slate-500" id="rec-room-desc">Lantai 3 &bull; Kapasitas 36 Orang (Tersedia)</span>
+            </div>
+            <button type="button" id="btn-apply-rec-room" class="px-3 py-1.5 rounded-xl bg-cyan hover:bg-cyan-hover text-white text-xs font-bold shadow-xs transition-colors flex-shrink-0">
+              Pilih Ruang Ini
+            </button>
+          </div>
+
+          <!-- Recommendation 2: Alternative Time Slot -->
+          <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-xs flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Rekomendasi Jam Lain:</span>
+              <strong class="text-xs sm:text-sm text-navy-900 block" id="rec-time-slot">13:00 – 16:00 WIB</strong>
+              <span class="text-[11px] text-slate-500">Ruangan yang sama tersedia siang hari</span>
+            </div>
+            <button type="button" id="btn-apply-rec-time" class="px-3 py-1.5 rounded-xl bg-amber hover:bg-amber-dark text-navy-950 text-xs font-bold shadow-xs transition-colors flex-shrink-0">
+              Gunakan Jam Ini
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Order Form -->
+      <form id="form-order-spz" class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-card space-y-5 text-sm">
+        <input type="hidden" id="spz-editing-id" value="" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          
+          <!-- Pilihan Ruangan (All 97 Rooms) -->
+          <div class="md:col-span-2">
+            <label for="order-room-select" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Pilih Ruangan Kampus <span class="text-rose-500">*</span>
+            </label>
+            <select id="order-room-select" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white font-medium">
+              <!-- Dynamically populated with 7 major + 90 Gedung D -->
+            </select>
+          </div>
+
+          <!-- Tanggal Kegiatan -->
+          <div>
+            <label for="order-date" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Tanggal Pelaksanaan <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="date" 
+              id="order-date" 
+              required 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <!-- Jam Mulai & Selesai -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Waktu Kegiatan (Mulai – Selesai) <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="time" id="order-start-time" value="09:00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <input type="time" id="order-end-time" value="12:00" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+            </div>
+          </div>
+
+          <!-- Nama Kegiatan -->
+          <div class="md:col-span-2">
+            <label for="order-activity" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Nama Kegiatan / Acara <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="order-activity" 
+              required 
+              placeholder="Contoh: Workshop UI/UX Design & Portfolio Review 2026" 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <!-- Organisasi / Kelas -->
+          <div>
+            <label for="order-org" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Organisasi / HIMA / Kelas Pemohon <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="order-org" 
+              required 
+              placeholder="Contoh: HIMA Teknologi Rekayasa Multimedia" 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <!-- Estimasi Peserta -->
+          <div>
+            <label for="order-attendees" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Estimasi Jumlah Peserta (Orang) <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="number" 
+              id="order-attendees" 
+              min="1" 
+              max="500" 
+              value="35" 
+              required 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <!-- Penanggung Jawab (Prefilled) -->
+          <div>
+            <label for="order-applicant-name" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Nama Penanggung Jawab
+            </label>
+            <input 
+              type="text" 
+              id="order-applicant-name" 
+              readonly 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-semibold text-slate-700"
+            />
+          </div>
+
+          <!-- NIM & Prodi (Prefilled) -->
+          <div>
+            <label for="order-applicant-nim" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              NIM & Program Studi
+            </label>
+            <input 
+              type="text" 
+              id="order-applicant-nim" 
+              readonly 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm font-mono text-slate-700"
+            />
+          </div>
+
+          <!-- WhatsApp Kontak -->
+          <div>
+            <label for="order-contact" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Nomor WhatsApp Aktif <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="tel" 
+              id="order-contact" 
+              required 
+              placeholder="081234567890" 
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <!-- Upload Proposal / Surat Pengantar Mock -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+              Unggah Surat Pengantar / Proposal (PDF) <span class="text-rose-500">*</span>
+            </label>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-3 text-center bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer relative">
+              <input type="file" id="order-attachment" accept=".pdf,application/pdf" class="absolute inset-0 opacity-0 cursor-pointer" />
+              <div class="flex items-center justify-center gap-2 text-xs text-slate-600">
+                <svg class="w-4 h-4 text-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span id="order-attachment-label" class="font-medium truncate max-w-xs">Klik untuk memilih berkas PDF (maks. 10 MB)</span>
+              </div>
+            </div>
+            <!-- Pratinjau PDF setelah berkas dipilih -->
+            <div id="order-attachment-preview" class="hidden mt-3 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 grid place-items-center text-[10px] font-extrabold flex-shrink-0">PDF</span>
+                  <div class="min-w-0">
+                    <strong id="order-attachment-name" class="block text-xs text-navy-900 truncate">-</strong>
+                    <span id="order-attachment-size" class="block text-[11px] text-slate-400">-</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button type="button" id="btn-preview-attachment-full" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-semibold text-slate-700">Layar penuh</button>
+                  <button type="button" id="btn-remove-attachment" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-700">Hapus</button>
+                </div>
+              </div>
+              <iframe id="order-attachment-frame" title="Pratinjau PDF" class="w-full h-[280px] bg-slate-100"></iframe>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+          <button type="button" id="btn-cancel-form-spz" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-semibold text-xs transition-colors">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-spz" class="px-6 py-3 rounded-xl bg-cyan hover:bg-cyan-hover text-white font-bold text-sm shadow-md transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M5 12h14m-7-7 7 7-7 7"/>
+            </svg>
+            <span id="btn-submit-spz-text">Kirim Pengajuan SPZ</span>
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- ================= PAGE 5: HALAMAN STATUS SPZ, REVISI & UNDUH (UC-05, UC-06, UC-07) ================= -->
+    <section id="page-status-spz" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      
+      <!-- Page Header -->
+      <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold mb-1">
+            <span>UC-05 &bull; Tracking Alur Persetujuan 5 Tahap</span>
+          </div>
+          <h2 class="text-2xl font-black text-navy-900">Status & Pelacakan SPZ</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Pantau verifikasi berjenjang dari MPM, Kaprodi, Jurusan, Wadir 3, hingga Subtim Sarpras.</p>
+        </div>
+
+        <!-- Filter Status Pills -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs overflow-x-auto" id="status-filter-pills">
+          <button data-status="all" class="status-tab-btn active px-3 py-1.5 rounded-xl font-bold bg-white text-navy-900 shadow-xs">Semua</button>
+          <button data-status="Diproses" class="status-tab-btn px-3 py-1.5 rounded-xl font-semibold text-slate-600 hover:text-navy-900">Diproses</button>
+          <button data-status="Disetujui" class="status-tab-btn px-3 py-1.5 rounded-xl font-semibold text-slate-600 hover:text-navy-900">Disetujui</button>
+          <button data-status="Ditolak" class="status-tab-btn px-3 py-1.5 rounded-xl font-semibold text-slate-600 hover:text-navy-900">Perlu Revisi</button>
+        </div>
+      </div>
+
+      <!-- Master-Detail Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: List of SPZ Cards (4 cols) -->
+        <div class="lg:col-span-5 space-y-3" id="status-spz-list-container">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Right Column: Detail Tracking & 5-Stage Stepper (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-6" id="status-spz-detail-container">
+          <!-- Populated via JS with active SPZ details -->
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= PAGE 6: HALAMAN VERIFIKASI PENGAJUAN — PIHAK PENYETUJU (UC-08, UC-09, UC-10) ================= -->
+    <section id="page-verifikasi" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      
+      <!-- Approver Header & Stage Switcher Banner -->
+      <div class="bg-navy-700 rounded-3xl p-6 sm:p-8 text-white shadow-card border border-navy-700">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-cyan/20 text-cyan text-xs font-bold mb-2">
+              <span>UC-08, UC-09 & UC-10 &bull; Portal Pihak Penyetuju</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Antrean Verifikasi Pengajuan SPZ</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+              Memeriksa permohonan yang sedang menunggu verifikasi pada kewenangan Anda. Berikan persetujuan untuk meneruskan ke tahap selanjutnya.
+            </p>
+          </div>
+
+          <!-- Approver Identity Badge -->
+          <div class="bg-navy-950/70 p-4 rounded-2xl border border-navy-700/60 flex items-center space-x-3 flex-shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-cyan/20 text-cyan flex items-center justify-center font-bold">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="text-xs">
+              <span class="text-slate-400 block" id="approver-badge-stage-label">Tahap 2: Kaprodi</span>
+              <strong class="text-white text-sm block" id="approver-badge-name">Deni Kuswoyo, S.Kom., M.Kom.</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Switcher Bar inside Approver View -->
+        <div class="mt-6 pt-4 border-t border-navy-800 overflow-x-auto scrollbar-none" id="approver-view-stage-tabs">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Approver Master-Detail Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: Queue List (5 cols) -->
+        <div class="lg:col-span-5 space-y-3" id="approver-queue-list-container">
+          <!-- Queue items rendered dynamically -->
+        </div>
+
+        <!-- Right: Inspection & Action Panel (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-card p-6 sm:p-8 space-y-6" id="approver-detail-container">
+          <!-- Inspection & Actions rendered dynamically -->
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-navy-950 border-t border-navy-800 text-slate-400 text-xs py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <div class="flex items-center space-x-3">
+          <span class="logo-pill sm"><img src="assets/logo-polimedia-light.png" alt="Logo Polimedia"></span>
+          <div>
+            <p class="font-bold text-white text-sm">Ruang<span class="text-cyan">Kampus</span> — Politeknik Negeri Media Kreatif</p>
+            <p class="text-slate-400">Implementasi Sistem Peminjaman Ruangan Berjenjang (MPM &bull; Kaprodi &bull; Jurusan &bull; Wadir 3 &bull; Subtim Sarpras)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-slate-400">
+          <span>Jl. Srengseng Sawah, Jagakarsa, Jakarta Selatan 12630</span>
+          <span>&bull;</span>
+          <a href="https://polimedia.ac.id" target="_blank" rel="noopener noreferrer" class="hover:text-cyan transition-colors">polimedia.ac.id</a>
+        </div>
+
+      </div>
+      <div class="mt-6 pt-4 border-t border-navy-900 text-center text-slate-500">
+        &copy; 2026 Ruang<span class="text-cyan">Kampus</span> Polimedia. Memenuhi Spesifikasi Arsitektur Sistem UC-01 s/d UC-10.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= NOTIFICATION DRAWER ================= -->
+  <div id="drawer-notifications" class="drawer-overlay fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex justify-end">
+    <div class="drawer-content w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
+      
+      <!-- Drawer Header -->
+      <div class="bg-navy-900 text-white p-5 flex items-center justify-between border-b border-navy-800">
+        <div class="flex items-center space-x-2">
+          <svg class="w-5 h-5 text-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <h3 class="font-bold text-base">Notifikasi Sistem</h3>
+        </div>
+        <button type="button" id="btn-close-notif-drawer" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Notification List -->
+      <div id="drawer-notif-list" class="flex-grow p-4 overflow-y-auto space-y-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200">
+        <button id="btn-mark-all-notif-read" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors">
+          Tandai Semua Telah Dibaca
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL PRATINJAU BERKAS PDF ================= -->
+  <div id="modal-pdf-viewer" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-navy-950/75 backdrop-blur-sm">
+    <div class="modal-content-wrapper bg-white rounded-3xl w-full max-w-5xl h-[90vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-navy-900 px-5 py-3.5 text-white flex items-center justify-between gap-3 border-b border-navy-800 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 grid place-items-center text-[10px] font-extrabold flex-shrink-0">PDF</span>
+          <div class="min-w-0">
+            <h3 id="pdf-viewer-title" class="font-bold text-sm truncate">Berkas Lampiran</h3>
+            <p id="pdf-viewer-sub" class="text-[11px] text-slate-400 truncate">-</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <a id="pdf-viewer-open" href="#" target="_blank" rel="noopener" class="inline-flex px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Buka di tab baru</a>
+          <a id="pdf-viewer-download" href="#" download class="px-3 py-1.5 rounded-lg bg-cyan hover:bg-cyan-hover text-white text-xs font-bold">Unduh</a>
+          <button type="button" id="btn-close-pdf-viewer" class="text-slate-300 hover:text-white p-1.5 rounded-lg" aria-label="Tutup">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="pdf-viewer-note" class="hidden px-5 py-2 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-900 flex-shrink-0"></div>
+      <iframe id="pdf-viewer-frame" title="Pratinjau berkas PDF" class="flex-1 w-full bg-slate-200"></iframe>
+      <p class="px-5 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex-shrink-0">Pratinjau tidak tampil di perangkat Anda? Gunakan <strong>Buka di tab baru</strong> atau <strong>Unduh</strong>.</p>
+    </div>
+  </div>
+
+  <!-- ================= MODAL SURAT PERSETUJUAN IZIN (SPZ DIGITAL) - UC-07 ================= -->
+  <div id="modal-spz-document" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm overflow-y-auto">
+    <div class="modal-content-wrapper bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      
+      <!-- Top Action Bar (Hidden when printed) -->
+      <div class="no-print bg-navy-900 px-6 py-4 text-white flex items-center justify-between border-b border-navy-800">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h3 class="font-bold text-sm sm:text-base">Surat Persetujuan Izin Penggunaan Ruangan (SPZ Digital)</h3>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="btn-print-spz" class="px-4 py-1.5 rounded-xl bg-cyan text-white text-xs font-bold hover:bg-cyan-hover flex items-center gap-1.5 shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M6 9V2h12v7"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Cetak / Simpan PDF</span>
+          </button>
+          <button type="button" class="btn-close-spz-modal text-slate-400 hover:text-white p-1.5 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Official Document Content -->
+      <div id="printable-spz-document" class="spz-paper bg-white text-slate-800">
+
+        <!-- Kop surat -->
+        <div class="spz-kop">
+          <img src="assets/logo-polimedia.png" alt="Logo Politeknik Negeri Media Kreatif" class="spz-kop-logo">
+          <div class="spz-kop-text">
+            <p class="spz-kop-ministry">Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi</p>
+            <h3 class="spz-kop-name">POLITEKNIK NEGERI MEDIA KREATIF</h3>
+            <p class="spz-kop-unit">Unit Pengelola Sarana &amp; Prasarana Kampus Terpadu Srengseng Sawah Jakarta</p>
+            <p class="spz-kop-addr">Jl. Srengseng Sawah, Jagakarsa, Jakarta Selatan 12630 &bull; polimedia.ac.id</p>
+          </div>
+        </div>
+
+        <!-- Judul -->
+        <div class="spz-title">
+          <h2>SURAT PERSETUJUAN PENGGUNAAN RUANGAN (SPZ)</h2>
+          <p>Nomor Registrasi Digital: <strong id="spz-doc-number">SPZ-0231</strong></p>
+        </div>
+
+        <p class="spz-intro">Dengan ini Unit Pengelola Sarana &amp; Prasarana menyatakan bahwa pengajuan penggunaan ruangan di bawah ini telah diperiksa dan <strong>disetujui</strong> melalui lima tahap persetujuan berjenjang.</p>
+
+        <!-- Rincian -->
+        <dl class="spz-details">
+          <div><dt>Ruangan yang Dipinjam</dt><dd class="strong" id="spz-doc-room">-</dd></div>
+          <div><dt>Hari &amp; Tanggal</dt><dd id="spz-doc-date">-</dd></div>
+          <div><dt>Waktu / Durasi</dt><dd class="mono" id="spz-doc-time">-</dd></div>
+          <div><dt>Penanggung Jawab</dt><dd id="spz-doc-applicant">-</dd></div>
+          <div><dt>Organisasi / Prodi</dt><dd id="spz-doc-org">-</dd></div>
+          <div><dt>Agenda / Kegiatan</dt><dd id="spz-doc-activity">-</dd></div>
+          <div><dt>Status Pengesahan</dt><dd class="ok"><span class="spz-ok-dot"></span>LEGAL &bull; DISETUJUI PENUH 5 TAHAPAN</dd></div>
+        </dl>
+
+        <!-- Tanda tangan digital -->
+        <section class="spz-sign">
+          <h5>Verifikasi Tanda Tangan Digital Berjenjang</h5>
+          <div class="spz-stamps" id="spz-doc-stamps-container">
+            <!-- 5 kotak tanda tangan: MPM, Kaprodi, Jurusan, Wadir 3, Subtim -->
+          </div>
+        </section>
+
+        <!-- QR & penerbit -->
+        <div class="spz-foot">
+          <div class="spz-qr-wrap">
+            <div id="spz-doc-qr" class="spz-qr" aria-hidden="true"></div>
+            <div>
+              <p class="t1">Validitas QR Code SIPERU</p>
+              <p class="t2">Tercatat di basis data Sarpras Polimedia.</p>
+            </div>
+          </div>
+          <div class="spz-issuer">
+            <p>Diterbitkan: <span id="spz-doc-issued-date">-</span></p>
+            <p class="t1">Subtim Sarana &amp; Prasarana</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom action button -->
+      <div class="no-print p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" class="btn-close-spz-modal px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
+          Tutup Pratinjau SPZ
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL PENOLAKAN SPZ DENGAN CATATAN WAJIB (UC-10) ================= -->
+  <div id="modal-reject-spz" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm">
+    <div class="modal-content-wrapper bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-navy-900">Tolak Pengajuan & Minta Revisi</h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Permohonan <strong id="reject-modal-spz-id" class="text-navy-900 font-mono">SPZ-0232</strong> akan ditolak dan dikembalikan ke mahasiswa untuk direvisi.
+        </p>
+      </div>
+
+      <div>
+        <label for="reject-mandatory-reason" class="block text-xs font-bold text-slate-700 uppercase mb-1">
+          Alasan Penolakan / Catatan Perbaikan <span class="text-rose-500">* (Wajib Diisi)</span>
+        </label>
+        <textarea 
+          id="reject-mandatory-reason" 
+          rows="3" 
+          required 
+          placeholder="Jelaskan alasan penolakan (misal: bentrok jadwal, dokumen pendukung belum lengkap, atau arahan pindah ruangan)..." 
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-rose-500 text-xs sm:text-sm text-slate-800"
+        ></textarea>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end space-x-2">
+        <button type="button" id="btn-cancel-reject-modal" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">
+          Batal
+        </button>
+        <button type="button" id="btn-confirm-reject-spz" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors">
+          Konfirmasi Tolak SPZ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ui-effects.js"></script>
+  <script src="js/polish.js"></script>
+</body>
+</html>
